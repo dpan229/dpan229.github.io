@@ -451,6 +451,14 @@ class Car {
     }
 
     /**
+     * Brake at this car's maximum acceleration.
+     */
+    brake() {
+        this.last_obstacles.length = 0;
+        this.speed = Math.max(this.speed - this.max_accel, 0);
+    }
+
+    /**
      * Moves this car forward according to its current speed, handling
      * transitions between lanes.
      */
@@ -1179,6 +1187,21 @@ function reset_press() {
 
 elem("reset").addEventListener("click", reset_press);
 reset_press();
+
+// set up keyboard controls
+document.addEventListener("keydown", e => {
+    switch (e.key) {
+        case "Backspace":
+        case "Delete":
+            // delete selected car
+            if (world.selected !== null) {
+                world.remove_car(world.selected);
+            }
+            break;
+        default:
+            break;
+    }
+});
 
 function animate() {
     if (playing) {
