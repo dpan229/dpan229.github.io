@@ -87,15 +87,23 @@
                     <input type="radio" id="use_background" name="transparency" value="use_background" checked>
                     <label for="use_background">Use a background color</label>
                 </div>
-                <div class="control">
-                    <input type="radio" id="average_transparent" name="transparency" value="average_transparent">
-                    <label for="average_transparent">Use average score of opaque pixels</label>
-                </div>
             </div>
             <div class="control_group" id="background_color_container">
                 <div class="control">
                     Background color:
                     <input type="color" id="background_color_pick" value="#FFFFFF">
+                </div>
+            </div>
+            <div class="control_group">
+                <div class="control">
+                    <input type="radio" id="average_transparent" name="transparency" value="average_transparent">
+                    <label for="average_transparent">Use average score of opaque pixels</label>
+                </div>
+            </div>
+            <div class="control_group" id="density_preference_container" style="display: none">
+                <div class="control">
+                    <input type="checkbox" id="density_preference" checked>
+                    <label for="density_preference">Prefer emojis with ~50% density</label>
                 </div>
             </div>
             <!-- convert emojis to grayscale -->

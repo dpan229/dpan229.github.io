@@ -478,6 +478,10 @@ class EmojiMosaicApp {
         this.emoji_data_transparency = false;
         this.background_color = background_color;
 
+        // strength of preference for emojis with ~50% density
+        // used in transparent mode only
+        this.density_preference_strength = 100000;
+
         this.emoji_canvas = new OffscreenCanvas(box_width, box_height);
         this.emoji_ctx = this.emoji_canvas.getContext("2d", {
             willReadFrequently: true
@@ -896,11 +900,6 @@ class EmojiMosaicApp {
                 const b2 = image_data_2[i + 2];
                 const a2 = image_data_2[i + 3];
 
-                // const distance = redmean_distance_alpha(
-                //     r1, g1, b1, a1, r2, g2, b2, a2
-                // );
-                // total += distance;
-
                 const mult_opacity = a1 * a2 / 65025;
                 blank_pixels += 1 - mult_opacity;
                 if (mult_opacity > 0) {
@@ -915,7 +914,8 @@ class EmojiMosaicApp {
         if (blank_pixels >= this.compare_area) {
             return Infinity;
         } else {
-            return (total * this.compare_area / (this.compare_area - blank_pixels));
+            return (total * this.compare_area / (this.compare_area - blank_pixels)) + 
+                   this.density_preference_strength * (blank_pixels / this.compare_area - 0.5)**2;
         }
     }
 
@@ -1075,11 +1075,14 @@ document.getElementById("center_grid").addEventListener("change", function (e) {
 // set up compare function selection
 const background_color_container = document.getElementById("background_color_container");
 const background_color_pick = document.getElementById("background_color_pick");
+const density_preference_container = document.getElementById("density_preference_container");
+const density_preference_checkbox = document.getElementById("density_preference");
 for (const radio of document.querySelectorAll('input[name="transparency"]')) {
     radio.addEventListener("change", function (e) {
         switch (e.target.value) {
             case "use_background":
                 background_color_container.style.display = "";
+                density_preference_container.style.display = "none";
                 app.emoji_data_transparency = false;
                 app.use_vp_tree = true;
                 app.set_background_color(background_color_pick.value);
@@ -1087,6 +1090,7 @@ for (const radio of document.querySelectorAll('input[name="transparency"]')) {
                 break;
             case "average_transparent":
                 background_color_container.style.display = "none";
+                density_preference_container.style.display = "";
                 app.emoji_data_transparency = true;
                 app.use_vp_tree = false;
                 app.set_background_color("#FFFFFF");
@@ -1098,9 +1102,13 @@ for (const radio of document.querySelectorAll('input[name="transparency"]')) {
     });
 }
 // set up background color selection
-background_color_pick.addEventListener("input", function (e) {
+background_color_pick.addEventListener("input", e => {
     const hex_color = e.target.value;
     app.set_background_color(hex_color);
+});
+// set up density preference checkbox
+density_preference_checkbox.addEventListener("change", e => {
+    app.density_preference_strength = e.target.checked ? 100000 : 0;
 });
 
 // set up category checkboxes
